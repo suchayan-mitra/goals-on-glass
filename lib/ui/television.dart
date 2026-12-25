@@ -22,6 +22,7 @@ class Television extends StatelessWidget {
     required this.receive,
     required this.pair,
     required this.manage,
+    required this.music,
     required this.playback,
     required this.toggle,
     required this.auto,
@@ -30,7 +31,7 @@ class Television extends StatelessWidget {
   final Board board;
   final BoardStore store;
   final bool connected, busy, auto, driveEnabled;
-  final VoidCallback receive, pair, manage, toggle, playback;
+  final VoidCallback receive, pair, manage, music, toggle, playback;
   final DevicePrompt? prompt;
   final String status;
   final VoidCallback play, connect, refresh, disconnect, cancel;
@@ -90,7 +91,7 @@ class Television extends StatelessWidget {
                         Row(
                           children: [
                             Expanded(
-                              flex: 5,
+                              flex: 1,
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
@@ -118,7 +119,7 @@ class Television extends StatelessWidget {
                                     const LinearProgressIndicator()
                                   else
                                     Wrap(
-                                      spacing: 12,
+                                      spacing: 10,
                                       runSpacing: 12,
                                       children: [
                                         if (first != null)
@@ -130,7 +131,17 @@ class Television extends StatelessWidget {
                                             play,
                                             autofocus: true,
                                           ),
+                                        _TvButton(
+                                          'Music',
+                                          Icons.music_note,
+                                          music,
+                                        ),
                                         if (!connected) ...[
+                                          _TvButton(
+                                            'Manage',
+                                            Icons.edit_outlined,
+                                            manage,
+                                          ),
                                           _TvButton(
                                             'Add from phone',
                                             Icons.qr_code_2,
@@ -141,11 +152,6 @@ class Television extends StatelessWidget {
                                             'Pair a phone',
                                             Icons.phonelink,
                                             pair,
-                                          ),
-                                          _TvButton(
-                                            'Manage',
-                                            Icons.edit_outlined,
-                                            manage,
                                           ),
                                         ],
                                         if (connected) ...[
@@ -194,7 +200,7 @@ class Television extends StatelessWidget {
                             ),
                             SizedBox(width: pad * .6),
                             Expanded(
-                              flex: 7,
+                              flex: 1,
                               child: ClipRRect(
                                 borderRadius: BorderRadius.circular(16),
                                 child: AspectRatio(

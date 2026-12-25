@@ -13,6 +13,7 @@ import 'data/auto_sync.dart';
 import 'data/board.dart';
 import 'data/drive.dart';
 import 'data/folder.dart';
+import 'data/music.dart';
 import 'data/store.dart';
 import 'data/tv_host.dart';
 import 'data/unfinished.dart';
@@ -21,6 +22,7 @@ import 'ui/editor.dart';
 import 'ui/folder_prompt.dart';
 import 'ui/library.dart';
 import 'ui/manage.dart';
+import 'ui/music.dart';
 import 'ui/pair.dart';
 import 'ui/player.dart';
 import 'ui/recover.dart';
@@ -256,7 +258,7 @@ class _HomeState extends State<Home>
   late final Future<void> _initialRecord;
 
   late String status = widget.tv
-      ? 'Scan a code to send photos and text. No phone app needed.'
+      ? 'Scan a code to add photos, words and music.'
       : 'On device';
   @override
   bool busy = false;
@@ -273,6 +275,7 @@ class _HomeState extends State<Home>
   Board get board => current.value;
   late final cache = BoardStore(Directory('${widget.store.dir.path}-cache'));
   BoardStore get store => connected ? cache : widget.store;
+  late final music = MusicStore(Directory('${widget.store.dir.path}-music'));
   File get autoplayFlag => File('${widget.store.dir.path}/autoplay');
   bool auto = false;
   bool _booting = false, _hidden = false, _playing = false, _quiet = false;
@@ -432,7 +435,9 @@ class _HomeState extends State<Home>
       if (receive) {
         await Navigator.push(
           context,
-          MaterialPageRoute<Board>(builder: (_) => Transfer(store, board)),
+          MaterialPageRoute<Board>(
+            builder: (_) => Transfer(store, board, music: music),
+          ),
         );
       } else {
         await Navigator.push(
@@ -453,6 +458,22 @@ class _HomeState extends State<Home>
         unawaited(_listen());
       }
     }
+  }
+
+  Future<void> _music() async {
+    if (!mounted || busy || _offering) return;
+    _retryPlay?.cancel();
+    final add = await Navigator.push(
+      context,
+      MaterialPageRoute<bool>(
+        builder: (_) => MusicScreen(music, canAdd: !connected),
+      ),
+    );
+    if (add == true) {
+      await _local(true);
+      return _music();
+    }
+    if (mounted && _waitingToPlay) _autoplay();
   }
 
   @override
@@ -1315,6 +1336,7 @@ class _HomeState extends State<Home>
           quietStart: _quiet,
           onExit: _leavePlayer,
           refresh: connected ? () => _refresh() : null,
+          music: widget.tv ? music : null,
         ),
       );
     }
@@ -1331,6 +1353,7 @@ class _HomeState extends State<Home>
             receive: () => _local(true),
             pair: _pairPhone,
             manage: () => _local(false),
+            music: _music,
             playback: _tvPlayback,
             toggle: _toggleAuto,
             auto: auto,

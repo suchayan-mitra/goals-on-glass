@@ -33,12 +33,16 @@ The QR link accepts uploads for ten minutes. Local transfers use unencrypted HTT
 | --- | --- |
 | Left / Right | Go back or forward one card |
 | OK | Pause or resume |
-| Up | Refresh a connected Drive board |
+| Up | Switch the music off or on. With a connected Drive board, refresh it |
 | Down / Back | Return to TV controls |
 
 ## Show photos when the TV is idle
 
 Open **TV startup → Screensaver settings** and choose **Goals on Glass** if Android lists it. This optional screensaver displays eligible photos from the local TV board. The [idle setup guide](docs/startup.md#show-photos-while-the-tv-is-idle) covers privacy, TV compatibility and how to switch back.
+
+## Play music behind it
+
+Open **Music** on the TV and choose one of three built-in tracks, or add your own songs from your phone with the same QR code as photos. Music plays during the slideshow and pauses with it. It is off until you choose something. See [background music](docs/getting-started.md#background-music).
 
 ## Start with the slideshow
 
@@ -84,6 +88,8 @@ tool/install_tv.sh --build   # builds the app and installs it on your TV
 ```
 
 Android uses the same binary on phones and TVs. It detects TV mode at launch. To preview the TV layout on a phone in landscape orientation, run `flutter run --dart-define=TV_PREVIEW=true`.
+
+The built-in music is composed by [make_music.dart](tool/make_music.dart). Run `tool/make_music.sh` after changing it.
 
 ## Project guide
 

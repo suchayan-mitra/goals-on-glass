@@ -26,7 +26,8 @@ The send screen opens with nothing selected. A card’s answer travels with its 
 
 - **Type** uses DM Sans for controls and DM Serif Display for the cards. The layout measures the available bounds to fit text. One short sentence is usually more legible than a paragraph.
 - **Color** pairs deep green `#113F39`, warm paper `#FAF8F2` and apricot `#FFAD66`. Text cards also offer cobalt, parchment and night. Photo captions have a shaded background.
-- **Motion** uses an optional 650 ms crossfade. With fading off, each card replaces the previous one immediately. Playback is silent.
+- **Motion** uses an optional 650 ms crossfade. With fading off, each card replaces the previous one immediately.
+- **Sound** is off until someone chooses music, because a screen in a shared room should not surprise anyone. Music fades in and out with the slideshow and never plays without it.
 - **Control** works through the directional pad, OK, Back and mobile touch. An empty schedule explains why nothing is playing.
 - **Accessibility checks** should include remote focus, font scaling, overflow at 320 logical pixels, long unbroken words, different scripts, and real viewing distance. Card typography uses its own fit calculation. This preview has not had a formal accessibility audit.
 

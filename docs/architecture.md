@@ -30,6 +30,7 @@ flowchart LR
 | [board.dart](../lib/data/board.dart) | Define a slide, a board, validation and schedule eligibility. |
 | [store.dart](../lib/data/store.dart) | Store immutable photos by SHA-256, save the current JSON and remove unused files. |
 | [receiver.dart](../lib/data/receiver.dart) and [send.html](../assets/send.html) | Handle local uploads and optional separately authorized sync. The phone runs the page directly from the TV. |
+| [music.dart](../lib/data/music.dart) and [BoardMusic.kt](../android/app/src/main/kotlin/org/goalsonglass/app/BoardMusic.kt) | Keep a TV's songs and choice beside the board, not in it. Play them with Android's own player, with fades and audio focus. |
 | [local_share.dart](../lib/data/local_share.dart) | Validate temporary destinations, stage photos, merge selected cards and apply optional settings. |
 | [tv_sync.dart](../lib/data/tv_sync.dart) | Link sent cards to a display, compare both boards and apply reviewed changes. |
 | [pairing.dart](../lib/data/pairing.dart) | Read the pairing code and keep the records of a pairing: the TV's certificate, port and phones, and the phone's record of its TV. |
@@ -46,7 +47,7 @@ flowchart LR
 
 1. Selecting **Add from phone** starts a server on a private IPv4 interface and an OS-assigned port. A random session key goes in the QR link's fragment.
 2. The browser loads the embedded page, reads the key and removes the fragment from the visible URL. Upload requests carry a bearer header. A bare URL cannot write cards.
-3. The browser scales each image, converts it to PNG and sends it to `POST /photo`. `POST /text` accepts a UTF-8 string. The receiver checks the host, origin when present, token, path, byte count and image dimensions. One request can write at a time.
+3. The browser scales each image, converts it to PNG and sends it to `POST /photo`. `POST /text` accepts a UTF-8 string. The receiver checks the host, origin when present, token, path, byte count and image dimensions. One request can write at a time. `POST /music` streams a song to storage, checks its first bytes and asks the TV's player whether it can play the file before keeping it.
 4. The TV decodes and re-encodes the image, stages the file and commits the updated board. The first successful addition clears the untouched sample. A failed batch can leave the earlier cards saved.
 5. Done, Back, timeout or backgrounding the transfer screen closes the session. The UI reloads the persisted board. The upload link has no read or remove permission. The reply to an accepted editor transfer names only that transfer.
 

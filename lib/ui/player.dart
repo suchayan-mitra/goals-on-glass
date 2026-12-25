@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../data/board.dart';
+import '../data/music.dart';
 import '../data/store.dart';
 import 'art.dart';
 import 'awake.dart';
@@ -16,6 +17,7 @@ class Player extends StatefulWidget {
     this.refresh,
     this.quietStart = false,
     this.onExit,
+    this.music,
   });
   final Board board;
   final BoardStore store;
@@ -23,6 +25,9 @@ class Player extends StatefulWidget {
   final Future<String> Function()? refresh;
   final bool quietStart;
   final VoidCallback? onExit;
+
+  /// The music on this display. Phones have none.
+  final MusicStore? music;
   @override
   State<Player> createState() => _PlayerState();
 }
@@ -36,6 +41,8 @@ class _PlayerState extends State<Player> with WidgetsBindingObserver {
   late List<Slide> queue;
   int index = 0;
   String? message;
+  Music music = const Music();
+  bool muted = false;
   Slide? get current => queue.isEmpty ? null : queue[index];
   Board get board => widget.board;
 
@@ -49,6 +56,18 @@ class _PlayerState extends State<Player> with WidgetsBindingObserver {
     if (controls) _show();
     _immersive(true);
     _start();
+    _readMusic();
+  }
+
+  Future<void> _readMusic() async {
+    try {
+      final chosen = await widget.music?.read();
+      if (chosen == null || !mounted) return;
+      setState(() => music = chosen);
+      _updateAwake();
+    } catch (_) {
+      // The cards matter more than the music.
+    }
   }
 
   Future<void> _immersive(bool playing) async {
@@ -65,8 +84,28 @@ class _PlayerState extends State<Player> with WidgetsBindingObserver {
     }
   }
 
-  Future<void> _updateAwake({bool exiting = false}) =>
-      Awake.keep(this, !exiting && !paused && foreground && queue.isNotEmpty);
+  /// The screen stays on, and the music plays, only while cards change.
+  void _updateAwake({bool exiting = false}) {
+    final playing = !exiting && !paused && foreground && queue.isNotEmpty;
+    unawaited(Awake.keep(this, playing));
+    final player = widget.music?.player;
+    if (player == null || !music.on) return;
+    unawaited(
+      exiting
+          ? player.stop()
+          : playing && !muted
+          ? widget.music!.play(music)
+          : player.pause(),
+    );
+  }
+
+  void _toggleMusic() {
+    setState(() {
+      muted = !muted;
+      _show(muted ? 'Music off' : 'Music on');
+    });
+    _updateAwake();
+  }
 
   void _rebuild(String? id) {
     revealed = false;
@@ -218,6 +257,9 @@ class _PlayerState extends State<Player> with WidgetsBindingObserver {
       case LogicalKeyboardKey.mediaPlayPause:
       case LogicalKeyboardKey.space:
         _toggle();
+      case LogicalKeyboardKey.arrowUp when widget.refresh == null:
+      case LogicalKeyboardKey.keyM:
+        if (music.on) _toggleMusic();
       case LogicalKeyboardKey.arrowUp:
       case LogicalKeyboardKey.keyR:
         _refresh();
@@ -234,7 +276,11 @@ class _PlayerState extends State<Player> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     final item = current;
     final visible = controls || paused || item == null;
-    final hint = widget.refresh == null ? '' : '↑ Sync    •    ↓ Exit';
+    final hint = widget.refresh != null
+        ? '↑ Sync    •    ↓ Exit'
+        : music.on
+        ? '↑ Music ${muted ? 'on' : 'off'}    •    ↓ Exit'
+        : '';
     return Scaffold(
       backgroundColor: Colors.black,
       body: Focus(
@@ -315,6 +361,14 @@ class _PlayerState extends State<Player> with WidgetsBindingObserver {
                                   style: const TextStyle(color: paper),
                                 ),
                               ],
+                              if (music.on)
+                                IconButton(
+                                  onPressed: _toggleMusic,
+                                  tooltip: muted ? 'Music on' : 'Music off',
+                                  icon: Icon(
+                                    muted ? Icons.music_off : Icons.music_note,
+                                  ),
+                                ),
                               if (widget.refresh != null)
                                 IconButton(
                                   onPressed: _refresh,

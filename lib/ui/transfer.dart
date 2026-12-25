@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 
 import '../data/board.dart';
 import '../data/local_share.dart';
+import '../data/music.dart';
 import '../data/receiver.dart';
 import '../data/store.dart';
 import '../data/tv_sync.dart';
@@ -17,8 +18,9 @@ import 'editor.dart';
 import 'qr.dart';
 
 class Transfer extends StatefulWidget {
-  const Transfer(this.store, this.board, {super.key});
+  const Transfer(this.store, this.board, {super.key, this.music});
   final BoardStore store;
+  final MusicStore? music;
   final Board board;
   @override
   State<Transfer> createState() => _TransferState();
@@ -49,6 +51,7 @@ class _TransferState extends State<Transfer> with WidgetsBindingObserver {
         _accept,
         receiveBoard: _acceptBoard,
         receipt: () => boardReceipt(widget.store, incoming),
+        receiveMusic: widget.music == null ? null : _acceptMusic,
       );
       if (!mounted || finished) {
         await server.close();
@@ -101,6 +104,31 @@ class _TransferState extends State<Transfer> with WidgetsBindingObserver {
       setState(() => info = 'Board updated · ${board.cards.length} cards');
     }
     return true;
+  }
+
+  Future<int> _acceptMusic(String name, Stream<List<int>> data) async {
+    if (finished) return HttpStatus.gone;
+    void show(String text) {
+      if (mounted) setState(() => info = text);
+    }
+
+    show('Receiving music…');
+    try {
+      final track = await widget.music!.add(name, data);
+      show('Added music · ${track.name}');
+      return HttpStatus.created;
+    } on MusicRefused catch (e) {
+      show('That music was not added');
+      return switch (e.reason) {
+        MusicRefusal.full => HttpStatus.conflict,
+        MusicRefusal.noSpace => HttpStatus.insufficientStorage,
+        MusicRefusal.tooLarge => HttpStatus.requestEntityTooLarge,
+        MusicRefusal.unreadable => HttpStatus.unsupportedMediaType,
+      };
+    } catch (_) {
+      show('The phone stopped sending. Try again.');
+      return HttpStatus.badRequest;
+    }
   }
 
   Future<String> _normalize(Uint8List png) async {
@@ -196,14 +224,16 @@ class _TransferState extends State<Transfer> with WidgetsBindingObserver {
                           const Brand(),
                           const SizedBox(height: 18),
                           Text(
-                            sharing ? 'Sync with phone' : 'Scan to add cards',
+                            sharing
+                                ? 'Sync with phone'
+                                : 'Scan to add cards or music',
                             style: display.copyWith(fontSize: 34),
                           ),
                           const SizedBox(height: 14),
                           Text(
                             sharing
                                 ? 'In the phone editor choose Sync TV and scan this code. Anyone with it can view, edit or remove TV cards. Select Done to end access.'
-                                : 'Use your phone camera on the same Wi-Fi. Anyone with this code can add or update cards for 10 minutes or until you select Done.',
+                                : 'Use your phone camera on the same Wi-Fi. Anyone with this code can add music, and add or update cards, for 10 minutes or until you select Done.',
                           ),
                           const SizedBox(height: 10),
                           const Text(

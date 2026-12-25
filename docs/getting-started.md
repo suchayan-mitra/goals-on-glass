@@ -85,6 +85,17 @@ Tap **Add to board** once and wait for the count. Select **Done** on the TV when
 
 **No phone nearby?** Select **Manage → New text card** and type with the TV keyboard. Press **Back** to close the keyboard, then press **Up** until **Add** is highlighted. Up leaves the text box from the start of the text and Down leaves it from the end. Select **Add**, then return to **Play**.
 
+## Background music
+
+Open **Music** on the TV home screen. Each choice plays at once, so you can pick by ear. **Quiet**, **Medium** and **Full** set how loud it is next to other apps. The TV's own volume still applies.
+
+- **Built in:** First light (piano), Still water (slow strings, bells and waves) and Evening glow (electric piano), or all three in turn. Each loops without a gap you would notice.
+- **Your own songs:** choose **Add from phone** on that screen, or on the home screen. Scan the code, pick files under **Background music** and tap **Add to board**. Then select **Done** on the TV.
+
+The TV takes MP3, M4A, AAC, WAV, FLAC and OGG files up to 60 MB each. It holds up to 30 songs, 500 MB in all. On an iPhone the songs must be files, for example in **Files**. Songs from Apple Music and Spotify are copy-protected and cannot be sent. Only use music you have the right to play where the TV stands.
+
+Music plays only during the slideshow. It pauses when you pause, when another app takes over and when no card is scheduled. Press **Up** during playback to switch it off until the slideshow starts again. The screensaver is silent. Songs stay on this TV: they are not part of the board, so paired phones, sync and Drive never see them.
+
 ## Daily use
 
 - Under **Manage**, choose a card to edit its text, colors, photo fit, time window and last active day. The up arrow beside a card moves it one place earlier. The trash button asks before removing it.
@@ -168,6 +179,8 @@ This sync runs on request. No connection stays open after it. Conflicting edits 
 | QR page will not open | Use the same trusted network. Disable guest client isolation by using a normal home network. Check local network permission, VPN routing, multiple adapters and the ten-minute timeout. A simulator's private network may be unreachable from a phone. |
 | Page says to scan again | Refreshing the browser clears the temporary access key. Scan the current code again. |
 | Photo fails | Try a JPEG or PNG that opens in the browser. Some browsers cannot decode HEIC. Check free space and the 150-card limit. The page sends the other photos and names the ones that failed. Tap **Add to board** again to retry only those. |
+| Music will not add | Use an MP3 or M4A file up to 60 MB without copy protection. Keep the phone page open until it says the song was added. Remove songs under **Music** if the TV is full. |
+| No sound | Check the TV's volume and output, then **Music** on the TV home screen. If another app took over the sound, pause and resume the slideshow. |
 | “Not linked for sync” after sending | The cards are on the TV. Send them again with the same code to link them. If the message returns, update the app on the TV. Until then, syncing a card you edited keeps both versions. |
 | Phone editor cannot find the TV | Leave the code open on the TV. On iPhone check **Settings → Privacy & Security → Local Network**. A code that has ended needs a fresh scan. |
 | Changes stay “waiting for the TV” | Open Goals on Glass on the TV and use the same Wi-Fi. If this phone was removed on the TV, or the TV app's storage was cleared, pair again: a TV with no paired phone does not answer, so the phone cannot tell. Close **Add from phone** and **Manage** there. On iPhone check **Settings → Privacy & Security → Local Network**. A guest network can keep devices apart. If the router gave the TV a new address, an iPhone looks for it again by itself. An Android phone needs to pair again. |

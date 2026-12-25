@@ -3,9 +3,14 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 import 'board.dart';
+import 'music.dart';
 import 'store.dart';
 
 typedef ReceiveCard = Future<bool> Function(String? text, Uint8List? png);
+
+/// Keeps a song from a phone. The answer is an HTTP status.
+typedef ReceiveMusic =
+    Future<int> Function(String name, Stream<List<int>> data);
 
 typedef SyncRequest = Future<Uint8List?> Function(String path, Uint8List input);
 
@@ -18,6 +23,7 @@ class Receiver {
     this._accept,
     this._receiveBoard,
     this._receipt,
+    this._receiveMusic,
   ) {
     _server.idleTimeout = const Duration(seconds: 15);
     _server.listen(_handle, onError: (_) {});
@@ -27,6 +33,7 @@ class Receiver {
   final ReceiveCard _accept;
   final Future<bool> Function(String route, Uint8List data)? _receiveBoard;
   final Future<List<int>> Function()? _receipt;
+  final ReceiveMusic? _receiveMusic;
   final String _key = newId();
   String? _syncKey;
   SyncRequest? _sync;
@@ -81,6 +88,7 @@ class Receiver {
     InternetAddress? loopback,
     Future<bool> Function(String route, Uint8List data)? receiveBoard,
     Future<List<int>> Function()? receipt,
+    ReceiveMusic? receiveMusic,
   }) async {
     final ip =
         loopback ??
@@ -99,6 +107,7 @@ class Receiver {
       accept,
       receiveBoard,
       receipt,
+      receiveMusic,
     );
   }
 
@@ -143,7 +152,8 @@ class Receiver {
       final photo = request.uri.path == '/photo';
       final rich =
           _receiveBoard != null && (route == '/asset' || route == '/board');
-      if (!sharing && !photo && route != '/text' && !rich) {
+      final music = _receiveMusic != null && route == '/music';
+      if (!sharing && !photo && route != '/text' && !rich && !music) {
         res.statusCode = 404;
         return;
       }
@@ -151,7 +161,9 @@ class Receiver {
         res.statusCode = 409;
         return;
       }
-      final limit = photo || route == '/asset'
+      final limit = music
+          ? maxTrackBytes
+          : photo || route == '/asset'
           ? maxImageBytes
           : rich || sharing
           ? maxBoardBytes
@@ -163,8 +175,17 @@ class Receiver {
       _writing = true;
       _active = Completer<void>();
       try {
+        final arriving = request.timeout(const Duration(seconds: 20));
+        if (music) {
+          // Straight to storage. A long song would not fit a TV's memory.
+          res.statusCode = await _receiveMusic(
+            _songName(request.headers.value('x-name')),
+            arriving,
+          );
+          return;
+        }
         final data = BytesBuilder(copy: false);
-        await for (final part in request.timeout(const Duration(seconds: 20))) {
+        await for (final part in arriving) {
           if (data.length + part.length > limit) {
             res.statusCode = 413;
             return;
@@ -229,6 +250,14 @@ class Receiver {
       } catch (_) {
         /* A sender may have disconnected. */
       }
+    }
+  }
+
+  static String _songName(String? header) {
+    try {
+      return Uri.decodeComponent(header ?? '');
+    } catch (_) {
+      return '';
     }
   }
 

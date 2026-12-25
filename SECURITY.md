@@ -9,10 +9,10 @@ This is a development preview. Review a build's origin before installing it. Kee
 Only use **Add from phone** on a network you trust. The TV temporarily serves a page over **unencrypted HTTP**. People able to intercept or change local traffic may see the content or key, tamper with the page or submit cards. Keep the QR code out of photos, recordings, chat and bug reports. Do not expose the service through a router or tunnel.
 
 - The TV listens on a private IPv4 address and a temporary port. The QR fragment contains a fresh 128-bit random key. The page removes the fragment and puts the key in the authorization header for uploads.
-- A holder of the active key can add cards, update known card IDs and change playback settings. The ordinary upload code grants no read or delete access. After a transfer from the editor, the reply contains a random name for this display and fingerprints of the photos just sent. A copied link can remain in clipboard history. Close the session promptly. It checks the host, origin when supplied, key, size and media header. The TV decodes images before storing them.
+- A holder of the active key can add cards and music, update known card IDs and change playback settings. The ordinary upload code grants no read or delete access. After a transfer from the editor, the reply contains a random name for this display and fingerprints of the photos just sent. A copied link can remain in clipboard history. Close the session promptly. It checks the host, origin when supplied, key, size and media header. The TV decodes images before storing them.
 - **Sync with phone** creates a separate key after TV confirmation. Holders can read every local card and its photos, edit cards and remove them. The app asks for review but a key holder can access this data directly. Never use this on public Wi-Fi or share that code. **Stop sync** revokes this extra key.
 - Close the screen with **Done** after each transfer. Leaving the screen, sending the app to the background or reaching ten minutes ends the session. A card already being saved can finish. The link cannot be reused for a new session.
-- Each board can hold 150 cards. A photo upload is limited to 16 MiB and 1920 pixels per side. A large batch can still exhaust storage. Keep originals and remove unwanted cards.
+- Each board can hold 150 cards. A photo upload is limited to 16 MiB and 1920 pixels per side. A song is limited to 60 MiB, and a TV holds 30 songs and 500 MiB. A large batch can still exhaust storage. Keep originals and remove unwanted cards.
 
 ## Paired phones
 

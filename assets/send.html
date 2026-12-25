@@ -17,6 +17,8 @@ label{display:block;font-weight:600;margin:28px 0 8px}#status{min-height:1.5em;f
 <form id="send">
 <label for="photos">Photos</label>
 <input type="file" multiple accept="image/*" id="photos">
+<label for="songs">Background music</label>
+<input type="file" multiple accept="audio/*,.mp3,.m4a,.aac,.wav,.flac,.ogg" id="songs">
 <label for="words">Text card</label>
 <textarea id="words" maxlength="240" rows="3" placeholder="What do you want to see each day?"></textarea>
 <button id="submit">Add to board</button>
@@ -51,11 +53,14 @@ get('copy').onclick=async()=>{
   if(copied){field.hidden=true;get('copy').textContent='Link copied'}
   else get('copy').textContent='Select and copy the link below';
 };
-async function post(path,body){
+async function post(path,body,name){
   let response;
-  try{response=await fetch(path,{method:'POST',headers:{Authorization:'Bearer '+token},body})}
+  const headers={Authorization:'Bearer '+token};
+  if(name)headers['X-Name']=encodeURIComponent(name.slice(0,200));
+  try{response=await fetch(path,{method:'POST',headers,body})}
   catch(_){throw stop('Lost the TV. Check Wi-Fi and that its code is still open, then tap Add again.')}
-  if(response.status===409)throw stop('The TV board is full or busy. Check the TV.');
+  if(response.status===409)throw stop(name?'The TV has no room for more music. Remove some under Music on the TV.':'The TV board is full or busy. Check the TV.');
+  if(response.status===507)throw stop('The TV is out of storage.');
   if(response.status===403||response.status===410)throw stop('This code has ended. Scan the new code on the TV.');
   if(!response.ok)throw Error('The TV could not read it.');
 }
@@ -74,16 +79,21 @@ async function sendPhoto(file){
     await post('/photo',png);
   } finally{URL.revokeObjectURL(url)}
 }
+async function sendSong(file){
+  if(!file.size||file.size>60*1024*1024)throw Error('Too large');
+  await post('/music',file,file.name);
+}
 // Cards the TV has confirmed. Trying again sends only the rest.
 const delivered=new Set();
-get('photos').onchange=()=>delivered.clear();
+get('photos').onchange=get('songs').onchange=()=>delivered.clear();
 get('send').onsubmit=async e=>{
   e.preventDefault();
-  const msg=get('status'),files=[...get('photos').files],words=get('words').value.trim();
-  if(!files.length&&!words){msg.textContent='Choose a photo or enter a message.';return}
+  const msg=get('status'),files=[...get('photos').files],songs=[...get('songs').files],words=get('words').value.trim();
+  if(!files.length&&!songs.length&&!words){msg.textContent='Choose a photo or music, or enter a message.';return}
   get('submit').disabled=true;
-  const waiting=files.filter(file=>!delivered.has(file)),failed=[];
-  let sent=0,problem='';
+  const fresh=list=>list.filter(file=>!delivered.has(file));
+  const waiting=fresh(files),music=fresh(songs),failed=[],unplayable=[];
+  let sent=0,played=0,problem='';
   try{
     for(const [i,file] of waiting.entries()){
       msg.textContent='Sending photo '+(i+1)+' of '+waiting.length+'…';
@@ -91,10 +101,20 @@ get('send').onsubmit=async e=>{
       catch(err){if(err.stop)throw err;failed.push(file.name)}
     }
     if(words){await post('/text',words);get('words').value='';sent++}
+    for(const [i,file] of music.entries()){
+      msg.textContent='Sending music '+(i+1)+' of '+music.length+'… Keep this page open.';
+      try{await sendSong(file);delivered.add(file);played++}
+      catch(err){if(err.stop)throw err;unplayable.push(file.name)}
+    }
   } catch(err){problem=err.message||'Please try again.'}
   finally{get('submit').disabled=false}
-  const added=sent+(sent===1?' card added.':' cards added.');
+  const count=(n,one,many)=>n+' '+(n===1?one:many);
+  const parts=[];
+  if(sent||!songs.length)parts.push(count(sent,'card','cards'));
+  if(songs.length)parts.push(count(played,'song','songs'));
+  const added=parts.join(' and ')+' added.';
   if(problem)msg.textContent=added+' '+problem;
+  else if(unplayable.length)msg.textContent=added+' The TV cannot play '+unplayable.join(', ')+'. Use MP3 or M4A up to 60 MB, without copy protection.'+(failed.length?' Could not send '+failed.join(', ')+'. Try a JPEG or PNG.':'');
   else if(failed.length)msg.textContent=added+' Could not send '+failed.join(', ')+'. Try a JPEG or PNG. Tap Add to retry only '+(failed.length===1?'that one.':'those.');
   else{get('send').reset();delivered.clear();msg.textContent=added+' Select Done on the TV.'}
 };

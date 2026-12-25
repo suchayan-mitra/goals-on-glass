@@ -19,6 +19,7 @@ import kotlin.concurrent.thread
 class MainActivity : FlutterActivity() {
     private val channelName = "goals_on_glass/device"
     private var beacon: TvBeacon? = null
+    private var music: BoardMusic? = null
     private val homeRequest = 41
     private var homeAskedAt = 0L
     private val homeAlias get() = ComponentName(this, "$packageName.BoardHome")
@@ -191,10 +192,45 @@ class MainActivity : FlutterActivity() {
                     else -> result.notImplemented()
                 }
             }
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "goals_on_glass/music")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "play" -> {
+                        val on = music ?: BoardMusic(this).also { music = it }
+                        on.play(
+                            call.argument<List<String>>("sources").orEmpty(),
+                            call.argument<Double>("volume")?.toFloat() ?: 1f,
+                        )
+                        result.success(null)
+                    }
+                    "pause" -> {
+                        music?.pause()
+                        result.success(null)
+                    }
+                    "stop" -> {
+                        music?.stop()
+                        result.success(null)
+                    }
+                    "check" -> {
+                        val path = call.arguments as String
+                        thread(name = "music-check") {
+                            val fine = BoardMusic.playable(applicationContext, path)
+                            runOnUiThread { result.success(fine) }
+                        }
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+    }
+
+    override fun onStop() {
+        music?.pauseNow()
+        super.onStop()
     }
 
     override fun onDestroy() {
         beacon?.withdraw()
+        music?.close()
         super.onDestroy()
     }
 
