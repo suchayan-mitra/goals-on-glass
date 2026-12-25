@@ -100,9 +100,11 @@ void main() {
     await tmp.delete(recursive: true);
   });
 
-  /// Let real file and image work finish between frames.
+  /// Let real file and image work finish between frames. A busy machine needs
+  /// more of them.
   Future<void> until(WidgetTester tester, bool Function() done) async {
-    for (var i = 0; i < 400 && !done(); i++) {
+    final real = Stopwatch()..start();
+    while (!done() && real.elapsed < const Duration(seconds: 20)) {
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 10)),
       );

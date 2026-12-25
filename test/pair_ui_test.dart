@@ -175,8 +175,11 @@ void main() {
       find.byWidgetPredicate((w) => w is CustomPaint && w.painter is QrPainter);
   String code(WidgetTester tester) =>
       (tester.widget<CustomPaint>(qr()).painter as QrPainter).url;
+  // Files and connections take real time, and more of it on a busy machine.
+  // A phone that misses its first chance to sync tries again in ten seconds.
   Future<void> until(WidgetTester tester, bool Function() done) async {
-    for (var i = 0; i < 240 && !done(); i++) {
+    final real = Stopwatch()..start();
+    while (!done() && real.elapsed < const Duration(seconds: 20)) {
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 6)),
       );
@@ -986,10 +989,9 @@ void main() {
       await until(t, () => visible('Continue'));
       await t.pumpAndSettle();
       await tap(t, 'Continue');
-      await until(
-        t,
-        () => containsText('Paired with') && visible('On your TV · up to date'),
-      );
+      // The notice may be gone before the first sync ends.
+      await until(t, () => containsText('Paired with'));
+      await until(t, () => visible('On your TV · up to date'));
       await tap(t, 'Text');
       await t.enterText(find.byType(TextField).first, 'From phone');
       await t.pump();

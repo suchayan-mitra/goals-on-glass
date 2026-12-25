@@ -50,8 +50,10 @@ void main() {
     await tmp.delete(recursive: true);
   });
 
+  // Files and connections take real time, and more of it on a busy machine.
   Future<void> until(WidgetTester tester, bool Function() done) async {
-    for (var i = 0; i < 300 && !done(); i++) {
+    final real = Stopwatch()..start();
+    while (!done() && real.elapsed < const Duration(seconds: 20)) {
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 10)),
       );
