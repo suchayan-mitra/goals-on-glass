@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Send to Goals on Glass</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;background:#faf8f2;color:#113f39;font:17px/1.45 system-ui;max-width:490px;padding:8vh 22px}
+header{font:bold 21px Georgia}header span{color:#c4541d}h1{font:42px/1.06 Georgia;margin:38px 0 16px}
+small{color:#45655e}button,input,textarea{font:inherit;width:100%}button{border:none;border-radius:32px;padding:15px;background:#113f39;color:white;font-weight:600}button:disabled{opacity:.55}
+input::file-selector-button{background:#ffba78;color:#113f39;border:none;border-radius:22px;padding:13px 17px;font:bold 16px system-ui;margin-right:12px}
+textarea{background:#fffefb;color:inherit;border:1px solid #98a9a1;border-radius:14px;resize:vertical;padding:14px;margin:9px 0 14px}
+label{display:block;font-weight:600;margin:28px 0 8px}#status{min-height:1.5em;font-weight:600}
+</style>
+<header><span>☀</span> Goals on Glass</header>
+<h1>Send to your TV</h1>
+<small>Leave the QR code open on your TV. Use a trusted network. This local transfer is unencrypted.</small>
+<form id="send">
+<label for="photos">Photos</label>
+<input type="file" multiple accept="image/*" id="photos">
+<label for="words">Text card</label>
+<textarea id="words" maxlength="240" rows="3" placeholder="What do you want to see each day?"></textarea>
+<button id="submit">Add to board</button>
+</form>
+<p id="status" role="status"></p>
+<details id="app"><summary>Send a board from the app</summary>
+<p>Copy the temporary link, then choose <strong>Send to TV</strong> in the editor. Keep this link private.</p>
+<button id="copy">Copy TV link</button>
+<textarea id="link" readonly hidden aria-label="Temporary TV link"></textarea>
+</details>
+<script>
+const get=id=>document.getElementById(id);
+const token=location.hash.slice(1);
+history.replaceState(null,'',location.pathname);
+if(!token){get('status').textContent='Scan the code on your TV to connect.';get('submit').disabled=true}
+get('app').hidden=!token;
+if(token.startsWith('sync-')){
+  get('send').hidden=true;
+  get('app').open=true;
+  get('app').querySelector('summary').textContent='Sync with your phone';
+  get('app').querySelector('p').textContent='This private code can read, edit and delete TV cards. Copy the link into Sync TV in your phone editor. Select Done on the TV when finished.';
+}
+get('copy').onclick=async()=>{
+  const field=get('link');
+  field.value=location.origin+'/#'+token;
+  field.hidden=false;field.focus();field.select();field.setSelectionRange(0,field.value.length);
+  let copied=false;
+  try{
+    if(navigator.clipboard){await navigator.clipboard.writeText(field.value);copied=true}
+    else copied=document.execCommand('copy');
+  }catch(_){}
+  if(copied){field.hidden=true;get('copy').textContent='Link copied'}
+  else get('copy').textContent='Select and copy the link below';
+};
+async function post(path,body){
+  let response;
+  try{response=await fetch(path,{method:'POST',headers:{Authorization:'Bearer '+token},body})}
+  catch(_){throw stop('Lost the TV. Check Wi-Fi and that its code is still open, then tap Add again.')}
+  if(response.status===409)throw stop('The TV board is full or busy. Check the TV.');
+  if(response.status===403||response.status===410)throw stop('This code has ended. Scan the new code on the TV.');
+  if(!response.ok)throw Error('The TV could not read it.');
+}
+// A problem with one photo is not a reason to hold back the others.
+function stop(message){const e=Error(message);e.stop=true;return e}
+async function sendPhoto(file){
+  const image=new Image(),url=URL.createObjectURL(file);
+  try{
+    image.src=url;await image.decode();
+    const scale=Math.min(1,1920/Math.max(image.naturalWidth,image.naturalHeight));
+    const canvas=document.createElement('canvas');
+    canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));
+    canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);
+    const png=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+    if(!png)throw Error('Try a different photo.');
+    await post('/photo',png);
+  } finally{URL.revokeObjectURL(url)}
+}
+// Cards the TV has confirmed. Trying again sends only the rest.
+const delivered=new Set();
+get('photos').onchange=()=>delivered.clear();
+get('send').onsubmit=async e=>{
+  e.preventDefault();
+  const msg=get('status'),files=[...get('photos').files],words=get('words').value.trim();
+  if(!files.length&&!words){msg.textContent='Choose a photo or enter a message.';return}
+  get('submit').disabled=true;
+  const waiting=files.filter(file=>!delivered.has(file)),failed=[];
+  let sent=0,problem='';
+  try{
+    for(const [i,file] of waiting.entries()){
+      msg.textContent='Sending photo '+(i+1)+' of '+waiting.length+'…';
+      try{await sendPhoto(file);delivered.add(file);sent++}
+      catch(err){if(err.stop)throw err;failed.push(file.name)}
+    }
+    if(words){await post('/text',words);get('words').value='';sent++}
+  } catch(err){problem=err.message||'Please try again.'}
+  finally{get('submit').disabled=false}
+  const added=sent+(sent===1?' card added.':' cards added.');
+  if(problem)msg.textContent=added+' '+problem;
+  else if(failed.length)msg.textContent=added+' Could not send '+failed.join(', ')+'. Try a JPEG or PNG. Tap Add to retry only '+(failed.length===1?'that one.':'those.');
+  else{get('send').reset();delivered.clear();msg.textContent=added+' Select Done on the TV.'}
+};
+</script>
+</html>
