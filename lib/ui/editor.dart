@@ -446,6 +446,7 @@ class _PlaySettingsState extends State<PlaySettings> {
           DropdownButtonFormField<int>(
             isExpanded: true,
             initialValue: seconds,
+            autofocus: true, // Where the TV remote starts.
             decoration: const InputDecoration(labelText: 'Time per card'),
             items: [
               for (final s in intervals)

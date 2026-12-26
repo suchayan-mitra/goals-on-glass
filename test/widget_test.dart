@@ -128,6 +128,16 @@ void main() {
     expect(find.text('Play demo'), findsOneWidget);
     await tester.tap(find.text('Manage'));
     await tester.pumpAndSettle();
+    // The remote's first OK opens the list of times.
+    await tester.tap(find.text('Playback'));
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.select);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('5 seconds').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save settings'));
+    await tester.pumpAndSettle();
+    expect(store.last!.isSample, isTrue);
     await tester.tap(find.text('New text card'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).first, 'My own card');
@@ -135,7 +145,7 @@ void main() {
     await tester.tap(find.text('Add'));
     await tester.pumpAndSettle();
     expect(store.last!.cards.single.text, 'My own card');
-    expect(store.last!.seconds, 3);
+    expect(store.last!.seconds, 5);
   });
   testWidgets('TV autoplay opens playback only with an eligible card', (
     tester,
