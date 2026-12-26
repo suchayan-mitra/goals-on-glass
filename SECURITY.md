@@ -28,9 +28,16 @@ Pairing is optional. A temporary code ends after ten minutes. A pairing lasts un
 - **Manage → Paired phones** on the TV removes a phone at once. **Your TV → Forget this TV** does it from the phone. Do this before you give away or lose either device. Clearing the TV app's storage revokes every phone.
 - The TV's private key and the paired phones are kept in the TV app's storage without extra encryption, like the board. Someone who can read that storage could pretend to be the TV.
 
+## Scanning a TV code
+
+- **iPhone** reads the code with Apple's scanner on the phone. The app asks for the camera.
+- **Android** uses Google's [code scanner](https://developers.google.com/ml-kit/vision/barcode-scanning/code-scanner), which is part of Google Play services. The app has no camera permission. Google says that the picture and the code are processed on the phone and not stored.
+- Google's scanner library sends Google [usage and performance metrics](https://developers.google.com/ml-kit/android-data-disclosure), such as the phone model, app version, an identifier for this installation, timings and error codes. Google describes no way to turn this off. To avoid it, paste the TV link and never tap **Scan TV code**. The app starts the library only on that tap, and never on a TV.
+- The app does not log a scanned code or save it. It is a key to the TV: see the limits above.
+
 ## Storage and Google accounts
 
-The default app has no hosted account or analytics service. It stores board text and image copies in app storage, without additional file encryption. Device backups, screenshots, media pickers and OS diagnostics may retain data. Clear local content before transferring a device to someone else.
+The default app has no hosted account and no analytics service of its own. The Android code scanner described above sends Google usage metrics. The app stores board text and image copies in app storage, without additional file encryption. Device backups, screenshots, media pickers and OS diagnostics may retain data. Clear local content before transferring a device to someone else.
 
 The [optional Drive build](docs/google-drive.md) uses Google authorization and `drive.file`. Do not share codes or accept unexpected pairing requests. Publishing uploads the selected board, replaces the previous manifest and sends obsolete app photos to Drive trash. Check the account shown before confirming. Treat that account and every authorized publisher as trusted. The TV keeps a local copy for offline playback and a refresh token in platform secure storage.
 

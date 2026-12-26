@@ -20,6 +20,7 @@ class MainActivity : FlutterActivity() {
     private val channelName = "goals_on_glass/device"
     private var beacon: TvBeacon? = null
     private var music: BoardMusic? = null
+    private var scanner: BoardScanner? = null
     private val homeRequest = 41
     private var homeAskedAt = 0L
     private val homeAlias get() = ComponentName(this, "$packageName.BoardHome")
@@ -192,6 +193,15 @@ class MainActivity : FlutterActivity() {
                     else -> result.notImplemented()
                 }
             }
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "goals_on_glass/qr")
+            .setMethodCallHandler { call, result ->
+                when {
+                    call.method != "scan" -> result.notImplemented()
+                    // A TV shows codes. It never reads one.
+                    isTV -> result.error("unavailable", null, null)
+                    else -> (scanner ?: BoardScanner(this).also { scanner = it }).scan(result)
+                }
+            }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "goals_on_glass/music")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
@@ -231,6 +241,7 @@ class MainActivity : FlutterActivity() {
     override fun onDestroy() {
         beacon?.withdraw()
         music?.close()
+        scanner?.close()
         super.onDestroy()
     }
 

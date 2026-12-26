@@ -12,4 +12,6 @@ The application source and original project artwork are available under [Apache 
 
 The photographs were scaled for the app and re-encoded without source metadata. Captions belong to the demo. Neither agency endorses the project.
 
+Scanning a TV code on Android uses Google's code scanner (`play-services-code-scanner`). It is not open source and falls under the [ML Kit terms](https://developers.google.com/ml-kit/terms).
+
 Flutter, Dart packages and platform dependencies carry their own licenses. See `pubspec.lock` and `ios/Podfile.lock` for pinned versions. Preserve Flutter's generated notices in a distribution and review native dependency notices as part of the release checklist.

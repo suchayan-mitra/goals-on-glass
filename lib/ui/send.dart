@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -67,7 +68,7 @@ class SendCards extends StatefulWidget {
 @visibleForTesting
 class SendCardsState extends State<SendCards> {
   var selected = <String>{};
-  bool settings = false, busy = false;
+  bool settings = false, busy = false, scanning = false;
   String? status;
   TvLink? link;
   PairCode? code;
@@ -180,13 +181,34 @@ class SendCardsState extends State<SendCards> {
     );
   }
 
+  /// Android scans with Google Play Services, which may first have to download
+  /// its scanner and has a camera permission of its own.
+  bool get _android => defaultTargetPlatform == TargetPlatform.android;
+
   Future<void> scan() async {
+    if (scanning) return;
+    scanning = true;
     FocusScope.of(context).unfocus();
+    if (_android) {
+      setState(
+        () => status =
+            'Opening the scanner… The first time can take up to a minute.',
+      );
+    }
     try {
       final value = await const MethodChannel(
         'goals_on_glass/qr',
       ).invokeMethod<String>('scan');
-      if (!mounted || value == null) return;
+      // The first download takes a while. By now a pasted code may be in use.
+      if (!mounted || busy) return;
+      if (value == null) {
+        if (_android) {
+          setState(
+            () => status = 'Scan cancelled. Scan again or paste the TV link.',
+          );
+        }
+        return;
+      }
       setState(() {
         _parse(value);
         final invalid = link == null && code == null;
@@ -196,12 +218,21 @@ class SendCardsState extends State<SendCards> {
             : null;
       });
     } catch (e) {
-      if (!mounted) return;
+      if (!mounted || busy) return;
       setState(
-        () => status = e is PlatformException && e.code == 'denied'
-            ? 'Camera access is off for this app. Turn it on in the Settings app, or open the code with Camera and copy the TV link.'
-            : 'Scanner unavailable. Open the code with Camera and copy the TV link.',
+        () => status = switch (e) {
+          PlatformException(code: 'denied') =>
+            _android
+                ? 'Google Play services has no camera access. Allow it in Settings → Apps → Google Play services → Permissions, or paste the TV link.'
+                : 'Camera access is off for this app. Turn it on in the Settings app, or open the code with Camera and copy the TV link.',
+          _ =>
+            _android
+                ? 'Scanner unavailable. It needs Google Play services, and internet the first time. Try again, or paste the TV link.'
+                : 'Scanner unavailable. Open the code with Camera and copy the TV link.',
+        },
       );
+    } finally {
+      scanning = false;
     }
   }
 
@@ -352,7 +383,8 @@ class SendCardsState extends State<SendCards> {
                 const Text(
                   'Pair once: on the TV choose Pair a phone and scan the code. This phone then keeps the TV up to date by itself.\n\nOr send once: on the TV choose Add from phone. To bring TV photos back and sync edits or deletions, choose Sync with phone on that screen first. Use trusted Wi-Fi. Transfers are unencrypted. Your phone may ask to find devices on your network. Allow it.',
                 ),
-                if (Platform.isIOS) ...[
+                if (_android ||
+                    defaultTargetPlatform == TargetPlatform.iOS) ...[
                   const SizedBox(height: 12),
                   OutlinedButton.icon(
                     onPressed: scan,

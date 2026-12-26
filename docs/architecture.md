@@ -71,7 +71,7 @@ The certificate is written by [TvIdentity.kt](../android/app/src/main/kotlin/org
 
 ### Editor transfer
 
-The editor accepts a temporary TV URL through the [iPhone scanner](../ios/Runner/BoardScanner.swift) or manual paste. It checks for a private numeric IPv4 address, port and key, avoids proxies and refuses redirects. Users select cards before sending. Each distinct uploaded photo is posted once per send to `/asset`. The TV records a mapping from the incoming hash to the hash of its own re-encoded PNG.
+The editor accepts a temporary TV URL through the [iPhone scanner](../ios/Runner/BoardScanner.swift), the [Android scanner](../android/app/src/main/kotlin/org/goalsonglass/app/BoardScanner.kt) or manual paste. Both answer `scan` on the `goals_on_glass/qr` channel with the text, nothing after a cancel, or the error `denied` or `unavailable`. A TV always answers `unavailable`. It checks for a private numeric IPv4 address, port and key, avoids proxies and refuses redirects. Users select cards before sending. Each distinct uploaded photo is posted once per send to `/asset`. The TV records a mapping from the incoming hash to the hash of its own re-encoded PNG.
 
 The final `POST /board` includes a v1 board and the explicit `applyPlayback` boolean. The TV checks that every uploaded photo was supplied during this session, merges by stable ID and saves the new manifest in one step. Interrupted sends before that step leave the old board in place. The next save or session close prunes unused files. A retry can safely update the same IDs. The browser form continues to post independent additions.
 

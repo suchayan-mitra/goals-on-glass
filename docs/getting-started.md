@@ -122,7 +122,7 @@ There is no iPhone download, because Apple does not allow installing one this wa
 Use version 0.5.0 or later on both the TV and the phone. No Google sign-in is needed. A TV connected to Drive does not pair, because it already shows a board from there.
 
 1. On the TV choose **Pair a phone** and leave the code on screen. It works once, for two minutes.
-2. In the phone editor tap **Send to TV**. If it says **Your TV** there, this phone already has one: tap that, then **Send with a code**. On a supported iPhone choose **Scan TV code**. Otherwise read the code with your phone's camera app, copy its text and paste it in the editor. If that app shows no text for this code, use any QR reader that does. Tap **Pair with this TV** and read what a paired phone can do.
+2. In the phone editor tap **Send to TV**. If it says **Your TV** there, this phone already has one: tap that, then **Send with a code**. On a supported iPhone, or an Android phone with Google Play services, choose **Scan TV code**. Otherwise read the code with your phone's camera app, copy its text and paste it in the editor. If that app shows no text for this code, use any QR reader that does. Tap **Pair with this TV** and read what a paired phone can do.
 3. Check the cards the TV may show. The others stay on the phone unless you send them yourself with a code. You can change this later with **Show on TV** on each card.
 
 From then on, use the board as usual:
@@ -146,7 +146,7 @@ A phone keeps one TV up to date, and a TV accepts up to five phones. **Manage �
 Use version 0.4.2 or later on both the TV and the phone. An older TV refuses cards set to 3 or 4 seconds and cannot link the cards you send for later syncs. No Google sign-in is needed.
 
 1. On the TV’s local board, choose **Add from phone**. Leave the code visible.
-2. In the phone editor tap **Send to TV**, or **Your TV → Send with a code** if this phone already has one. On supported iPhones, choose **Scan TV code**. Allow the camera and local network prompts if requested. The editor waits for your answer to the network prompt, then connects.
+2. In the phone editor tap **Send to TV**, or **Your TV → Send with a code** if this phone already has one. On supported iPhones, and Android phones with Google Play services, choose **Scan TV code**. The first scan on Android needs internet while Google Play services downloads its scanner. Allow the camera and local network prompts if requested. The editor waits for your answer to the network prompt, then connects.
 3. To use the link instead, scan with your regular phone camera, open the page, expand **Send a board from the app**, then tap **Copy TV link**. Paste it in the editor. Check that the destination is your TV. Keep this temporary link private.
 4. Select the cards to send. No cards are selected initially. Each includes its answer, schedule, completion state and per-card time. Turn on **Use phone playback settings on TV** if you also want the phone defaults, transitions, shuffle and category filter.
 5. Tap **Send** and wait for confirmation. Select **Done** on the TV, then **Play**. A repeated send updates matching IDs and places those cards at the end, in the order you chose on your board. The untouched demo disappears. Other TV cards stay in place.
@@ -182,6 +182,7 @@ This sync runs on request. No connection stays open after it. Conflicting edits 
 | Music will not add | Use an MP3 or M4A file up to 60 MB without copy protection. Keep the phone page open until it says the song was added. Remove songs under **Music** if the TV is full. |
 | No sound | Check the TV's volume and output, then **Music** on the TV home screen. If another app took over the sound, pause and resume the slideshow. |
 | “Not linked for sync” after sending | The cards are on the TV. Send them again with the same code to link them. If the message returns, update the app on the TV. Until then, syncing a card you edited keeps both versions. |
+| “Scanner unavailable” on Android | The scanner is part of Google Play services, which downloads it the first time. Connect to the internet, update Google Play services and try again. If it has no camera access, allow the camera under **Settings → Apps → Google Play services → Permissions**. Pasting the TV link works without the scanner. |
 | Phone editor cannot find the TV | Leave the code open on the TV. On iPhone check **Settings → Privacy & Security → Local Network**. A code that has ended needs a fresh scan. |
 | Changes stay “waiting for the TV” | Open Goals on Glass on the TV and use the same Wi-Fi. If this phone was removed on the TV, or the TV app's storage was cleared, pair again: a TV with no paired phone does not answer, so the phone cannot tell. Close **Add from phone** and **Manage** there. On iPhone check **Settings → Privacy & Security → Local Network**. A guest network can keep devices apart. If the router gave the TV a new address, an iPhone looks for it again by itself. An Android phone needs to pair again. |
 | “The TV forgot this phone” | The phone was removed under **Manage → Paired phones** while another phone is still paired. Pair again. |

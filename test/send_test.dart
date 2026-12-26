@@ -1,9 +1,12 @@
+import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:goals_on_glass/data/local_share.dart';
+import 'package:goals_on_glass/data/pairing.dart';
 import 'package:goals_on_glass/data/receiver.dart';
 import 'package:goals_on_glass/data/tv_sync.dart';
 import 'package:goals_on_glass/goals_on_glass.dart';
@@ -187,22 +190,129 @@ void main() {
     );
   });
 
-  testWidgets('a refused camera explains how to continue', (tester) async {
+  group('Scan TV code', () {
     const qr = MethodChannel('goals_on_glass/qr');
-    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-      qr,
-      (_) async => throw PlatformException(code: 'denied'),
+    void answer(WidgetTester tester, Future<Object?> Function() reply) {
+      final messenger = tester.binding.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(qr, (call) {
+        expect(call.method, 'scan');
+        return reply();
+      });
+      addTearDown(() => messenger.setMockMethodCallHandler(qr, null));
+    }
+
+    String pasted(WidgetTester tester) =>
+        tester.widget<TextField>(find.byType(TextField)).controller!.text;
+    final phones = TargetPlatformVariant({
+      TargetPlatform.android,
+      TargetPlatform.iOS,
+    });
+    final android = TargetPlatformVariant.only(TargetPlatform.android);
+
+    testWidgets('reads a pairing code and a send code', (tester) async {
+      final pair = PairCode('192.168.1.20', 40000, 'a' * 32, 'b' * 64).text;
+      final send = 'http://127.0.0.1:40000/#${'c' * 32}';
+      var next = pair;
+      answer(tester, () async => next);
+      await open(tester, const Board([Slide(id: 'one', text: 'One')]), '');
+      await tester.tap(find.text('Scan TV code'));
+      await tester.pumpAndSettle();
+      expect(pasted(tester), pair);
+      expect(shown('Pair with this TV'), isTrue);
+      expect(shown('Opening the scanner'), isFalse);
+      next = send;
+      await tester.tap(find.text('Scan TV code'));
+      await tester.pumpAndSettle();
+      expect(pasted(tester), send);
+      expect(shown('Send 0 cards'), isTrue);
+    }, variant: phones);
+
+    testWidgets('refuses another code and never shows it', (tester) async {
+      answer(tester, () async => 'https://example.com/other');
+      await open(tester, const Board([]), '');
+      await tester.tap(find.text('Scan TV code'));
+      await tester.pumpAndSettle();
+      expect(shown('Scan the code on the TV’s Pair a phone'), isTrue);
+      expect(shown('example.com'), isFalse);
+      expect(pasted(tester), isEmpty);
+    }, variant: phones);
+
+    testWidgets('a refused camera explains how to continue', (tester) async {
+      answer(tester, () async => throw PlatformException(code: 'denied'));
+      await open(tester, const Board([]), '');
+      await tester.tap(find.text('Scan TV code'));
+      await tester.pumpAndSettle();
+      final onAndroid =
+          debugDefaultTargetPlatformOverride == TargetPlatform.android;
+      expect(shown('Google Play services has no camera access'), onAndroid);
+      expect(shown('Camera access is off for this app'), !onAndroid);
+      expect(find.byType(TextField), findsOneWidget);
+    }, variant: phones);
+
+    testWidgets('a missing scanner leaves the link field', (tester) async {
+      for (final reply in <Future<Object?> Function()>[
+        () async => throw PlatformException(code: 'unavailable'),
+        () async => throw MissingPluginException(),
+      ]) {
+        answer(tester, reply);
+        await open(tester, const Board([]), '');
+        await tester.tap(find.text('Scan TV code'));
+        await tester.pumpAndSettle();
+        expect(shown('Scanner unavailable'), isTrue);
+        expect(find.byType(TextField), findsOneWidget);
+        await tester.pumpWidget(const SizedBox());
+      }
+    }, variant: phones);
+
+    testWidgets('says that it is opening, once, and can be cancelled', (
+      tester,
+    ) async {
+      final closed = Completer<Object?>();
+      var scans = 0;
+      answer(tester, () {
+        scans++;
+        return closed.future;
+      });
+      await open(tester, const Board([]), '');
+      await tester.tap(find.text('Scan TV code'));
+      await tester.pump();
+      expect(shown('Opening the scanner'), isTrue);
+      await tester.tap(find.text('Scan TV code'));
+      await tester.pump();
+      expect(scans, 1);
+      closed.complete(null);
+      await tester.pumpAndSettle();
+      expect(shown('Scan cancelled'), isTrue);
+      expect(shown('Opening the scanner'), isFalse);
+    }, variant: android);
+
+    testWidgets('a late scan leaves a running send alone', (tester) async {
+      const board = Board([Slide(id: 'one', text: 'One')]);
+      await tester.runAsync(() => phone.save(board));
+      final scanned = Completer<Object?>();
+      answer(tester, () => scanned.future);
+      final result = await open(tester, board, server.link);
+      await tester.tap(find.text('Scan TV code'));
+      await tester.tap(find.text('Select all'));
+      await tester.pump();
+      await tester.tap(find.text('Send 1 card'));
+      await tester.pump();
+      scanned.complete('http://127.0.0.1:40000/#${'c' * 32}');
+      await tester.pump();
+      expect(pasted(tester), server.link);
+      await until(tester, () => result() != null);
+      expect(result(), isTrue);
+    }, variant: android);
+
+    testWidgets(
+      'other systems only paste',
+      (tester) async {
+        await open(tester, const Board([]), '');
+        expect(find.text('Scan TV code'), findsNothing);
+        expect(find.byType(TextField), findsOneWidget);
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.macOS),
     );
-    addTearDown(
-      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-        qr,
-        null,
-      ),
-    );
-    await open(tester, const Board([]), '');
-    await tester.state<SendCardsState>(find.byType(SendCards)).scan();
-    await tester.pump();
-    expect(shown('Camera access is off'), isTrue);
   });
 }
 

@@ -46,3 +46,8 @@ android {
 flutter {
     source = "../.."
 }
+
+dependencies {
+    // Reads the TV code on phones, without a camera permission. See BoardScanner.kt.
+    implementation("com.google.android.gms:play-services-code-scanner:16.1.0")
+}

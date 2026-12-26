@@ -70,7 +70,7 @@ Use **Photos** or the camera for pictures. Choose **Text** for a reminder. Add a
 
 **Pair a phone** on the TV, once, and the phone editor keeps that TV up to date by itself whenever both apps are open on the same Wi-Fi. Each card has a **Show on TV** switch. The connection is encrypted and nothing goes through a server. See [keeping a TV up to date](docs/getting-started.md#pair-once-and-keep-the-tv-up-to-date).
 
-**Send to TV** lets you pick individual cards. Scan the temporary TV code on a supported iPhone or copy the link from the TV’s browser page. Repeat sends update matching cards and keep unrelated TV cards. See [sending from the editor](docs/getting-started.md#send-from-the-editor).
+**Send to TV** lets you pick individual cards. Scan the temporary TV code on a supported iPhone or an Android phone with Google Play services, or copy the link from the TV’s browser page. Repeat sends update matching cards and keep unrelated TV cards. See [sending from the editor](docs/getting-started.md#send-from-the-editor).
 
 **Sync with phone** lets the phone editor retrieve existing TV cards, including browser uploads. The TV displays a separate code after confirmation. Review edits and deletions on the phone each time. [Learn how sync works](docs/getting-started.md#sync-shared-cards-in-both-directions).
 
