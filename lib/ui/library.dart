@@ -58,7 +58,7 @@ class Library extends StatelessWidget {
     final paired = tv != null;
     final cards = board.cards;
     // Samples are only here to look at until the user changes one.
-    final sample = identical(board, Board.demo);
+    final sample = board.isSample;
     final active = board.active(DateTime.now());
     final hero = active.firstOrNull ?? cards.firstOrNull;
     final count = cards.length;

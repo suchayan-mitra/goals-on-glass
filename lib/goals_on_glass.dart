@@ -522,7 +522,7 @@ class _HomeState extends State<Home>
         if (ready) {
           _localPlayback = preferences;
           current.value = _applyPlayback(cached ?? const Board([]));
-        } else if (!identical(board, Board.demo)) {
+        } else if (!board.isSample) {
           status = _localCount(board);
         }
         busy = false;
@@ -770,12 +770,10 @@ class _HomeState extends State<Home>
         ),
       );
       if (slide == null || !mounted) return;
-      if (index == null) {
-        cards.add(slide);
-      } else {
-        cards[index] = slide;
-      }
-      final updated = board.withCards(cards);
+      if (index != null) cards[index] = slide;
+      final updated = board.withCards(
+        index == null ? [...board.own.cards, slide] : cards,
+      );
       Future<void> save() async {
         // A cut between the writes may hide a card, never expose its new words.
         bool isShown() => sync.tv.value?.shown.contains(slide.id) == true;
@@ -989,7 +987,7 @@ class _HomeState extends State<Home>
     if (files.isEmpty) return;
     // If the host closed this editor, add to the board as it is saved now.
     final board = mounted ? this.board : await store.load() ?? const Board([]);
-    final cards = [...board.cards];
+    final cards = [...board.own.cards];
     final before = cards.length;
     final limit = maxCards - before;
     final chosen = files.take(limit).toList();

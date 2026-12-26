@@ -291,7 +291,7 @@ class TvSync {
     if (raw.substring(0, 32) == paired) throw const AlreadyPaired();
     final tv = Board.decode(raw.substring(33));
     final links = await _Links.open(store, raw.substring(0, 32));
-    final local = identical(phone, Board.demo) ? const Board([]) : phone;
+    final local = phone.own;
     var keepOnTv = false, keepOnPhone = false;
     _Plan compare() => _compare(
       local,

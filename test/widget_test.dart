@@ -81,6 +81,8 @@ void main() {
     await snapshot(tester, 'edit');
     await tester.tap(find.text('Add'));
     await tester.pumpAndSettle();
+    // The samples make way for the first own card.
+    expect(store.last!.cards, hasLength(1));
     expect(store.last!.cards.last.text, 'Practice for ten minutes.');
     expect(store.last!.cards.last.palette, Palette.cobalt);
     await tester.tap(find.text('Play'));
@@ -109,6 +111,31 @@ void main() {
     await tester.tap(find.text('Clear board').last);
     await tester.pumpAndSettle();
     expect(find.byType(ListTile), findsNothing);
+  });
+  testWidgets('a new interval does not turn the samples into own cards', (
+    tester,
+  ) async {
+    final store = MemoryStore();
+    await mount(
+      tester,
+      GlassApp(
+        store: store,
+        tv: true,
+        initial: Board(Board.demo.cards, seconds: 3),
+      ),
+      const Size(960, 540),
+    );
+    expect(find.text('Play demo'), findsOneWidget);
+    await tester.tap(find.text('Manage'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('New text card'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, 'My own card');
+    await tester.pump();
+    await tester.tap(find.text('Add'));
+    await tester.pumpAndSettle();
+    expect(store.last!.cards.single.text, 'My own card');
+    expect(store.last!.seconds, 3);
   });
   testWidgets('TV autoplay opens playback only with an eligible card', (
     tester,

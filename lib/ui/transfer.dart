@@ -150,11 +150,11 @@ class _TransferState extends State<Transfer> with WidgetsBindingObserver {
   }
 
   Future<bool> _accept(String? text, Uint8List? png) async {
-    if (finished || board.cards.length >= maxCards) return false;
+    if (finished || board.own.cards.length >= maxCards) return false;
     final image = png == null ? null : await _normalize(png);
     incoming.reset();
     final next = board.withCards([
-      if (!identical(board, Board.demo)) ...board.cards,
+      ...board.own.cards,
       Slide(id: newId(), image: image, text: text ?? '', fit: true),
     ]);
     await widget.store.save(next);
@@ -258,8 +258,7 @@ class _TransferState extends State<Transfer> with WidgetsBindingObserver {
                                 onPressed: _close,
                                 child: const Text('Done'),
                               ),
-                              if (receiver != null &&
-                                  !identical(board, Board.demo))
+                              if (receiver != null && !board.isSample)
                                 OutlinedButton(
                                   onPressed: _share,
                                   child: Text(

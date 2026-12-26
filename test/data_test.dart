@@ -65,6 +65,28 @@ void main() {
   final png = base64Decode(
     'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=',
   );
+  test('samples stay samples until a card changes', () async {
+    final slower = Board(Board.demo.cards, seconds: 3, shuffle: true);
+    await tv.save(slower);
+    final saved = (await tv.load())!;
+    for (final board in [Board.demo, slower, saved]) {
+      expect(board.isSample, isTrue);
+      expect(board.own.cards, isEmpty);
+    }
+    expect((saved.own.seconds, saved.own.shuffle), (3, true));
+    final [first, ...rest] = Board.demo.cards;
+    for (final cards in [
+      rest,
+      [...rest, first],
+      [Slide(id: first.id, text: 'Mine', image: first.image), ...rest],
+      [...Board.demo.cards, const Slide(id: 'mine', text: 'Mine')],
+      <Slide>[],
+    ]) {
+      final board = saved.withCards(cards);
+      expect(board.isSample, isFalse);
+      expect(board.own, same(board));
+    }
+  });
   setUp(() async {
     tmp = await Directory.systemTemp.createTemp('glass-test-');
     phone = BoardStore(Directory('${tmp.path}/phone'));
@@ -116,6 +138,21 @@ void main() {
     },
   );
 
+  test('cards from the phone take the place of the samples', () async {
+    final next = await IncomingCards(tv, tv.addPhoto).apply(
+      Board(Board.demo.cards, seconds: 3),
+      utf8.encode(
+        jsonEncode({
+          'applyPlayback': false,
+          'board': jsonDecode(
+            const Board([Slide(id: 'mine', text: 'Mine')]).encode(),
+          ),
+        }),
+      ),
+    );
+    expect(next!.cards.single.text, 'Mine');
+    expect(next.seconds, 3);
+  });
   test(
     'local rich transfer preserves other cards, verifies assets and resends safely',
     () async {

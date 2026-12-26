@@ -2,6 +2,8 @@
 
 Turn a Google TV or Android TV into a personal vision board. Scan a QR code, send photos and short reminders from your browser, and choose when each card appears. Your TV keeps a copy for offline playback.
 
+### [⬇ Download for TV and Android](https://github.com/suchayan-mitra/goals-on-glass/releases/latest/download/goals-on-glass.apk) · [Setup guide](docs/getting-started.md)
+
 Created by **Suchayan Mitra** · [Apache 2.0](LICENSE)
 
 ![Goals on Glass on a TV with a mountain photograph, a Play demo button and local board controls](docs/television.png)

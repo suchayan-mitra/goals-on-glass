@@ -124,7 +124,7 @@ class Television extends StatelessWidget {
                                       children: [
                                         if (first != null)
                                           _TvButton(
-                                            identical(board, Board.demo)
+                                            board.isSample
                                                 ? 'Play demo'
                                                 : 'Play',
                                             Icons.play_arrow,

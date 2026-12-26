@@ -41,8 +41,7 @@ class IncomingCards {
     }
     final ids = incoming.cards.map((c) => c.id).toSet();
     final merged = [
-      if (!identical(previous, Board.demo))
-        ...previous.cards.where((c) => !ids.contains(c.id)),
+      ...previous.own.cards.where((c) => !ids.contains(c.id)),
       for (final card in incoming.cards)
         if (card.isUpload)
           Slide.parse({...card.toJson(), 'image': _staged[card.image]})

@@ -3,7 +3,6 @@ import 'dart:io';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import '../data/auto_rules.dart';
 import '../data/auto_sync.dart';
 import '../data/board.dart';
 import '../data/pairing.dart';
@@ -239,7 +238,7 @@ class ChooseCards extends StatefulWidget {
 }
 
 class _ChooseCardsState extends State<ChooseCards> {
-  late final cards = actualBoard(widget.board).cards;
+  late final cards = widget.board.own.cards;
   late Set<String> selected = widget.suggested.intersection(
     cards.map((c) => c.id).toSet(),
   );

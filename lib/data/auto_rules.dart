@@ -5,8 +5,6 @@ import 'store.dart';
 
 String stamp(Slide card) => digest(utf8.encode(jsonEncode(card.toJson())));
 String revision(Board board) => digest(utf8.encode(board.encode()));
-Board actualBoard(Board board) =>
-    identical(board, Board.demo) ? const Board([]) : board;
 Map<String, Slide> _cards(Board b) => {for (final c in b.cards) c.id: c};
 
 class BoardTooLarge implements Exception {
@@ -111,8 +109,8 @@ AutoPlan compareBoards({
   required PairedTv agreed,
   bool keepOnTv = false,
 }) {
-  phone = actualBoard(phone);
-  tv = actualBoard(tv);
+  phone = phone.own;
+  tv = tv.own;
   final local = _cards(phone), remote = _cards(tv);
   final last = _settled(agreed, remote);
   final own = {...local}, display = {...remote}, copies = <String, Slide>{};
@@ -254,7 +252,7 @@ AutoPlan compareBoards({
 }
 
 int waiting(Board phone, PairedTv agreed) {
-  final local = _cards(actualBoard(phone));
+  final local = _cards(phone.own);
   var count = 0;
   for (final id in {
     ...agreed.agreed.keys,

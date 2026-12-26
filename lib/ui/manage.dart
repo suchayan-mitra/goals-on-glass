@@ -64,7 +64,7 @@ class _ManageState extends State<Manage> {
   }
 
   Future<void> edit(int? index) async {
-    final cards = [...board.cards];
+    final cards = [...index == null ? board.own.cards : board.cards];
     final next = await Navigator.push(
       context,
       MaterialPageRoute<Slide>(
@@ -77,7 +77,6 @@ class _ManageState extends State<Manage> {
     );
     if (next == null || !mounted) return;
     if (index == null) {
-      if (identical(board, Board.demo)) cards.clear();
       cards.add(next);
     } else {
       cards[index] = next;

@@ -165,6 +165,17 @@ class Board {
       palette: Palette.apricot,
     ),
   ]);
+
+  /// True while these are the untouched samples, whatever the playback settings.
+  bool get isSample {
+    if (identical(cards, demo.cards)) return true;
+    if (cards.length != demo.cards.length) return false;
+    return demo.withPlayback(this).encode() == encode();
+  }
+
+  /// The user's own board. Their first card takes the place of the samples.
+  Board get own => isSample ? withCards(const []) : this;
+
   Board withCards(List<Slide> list) => Board(
     List.unmodifiable(list),
     seconds: seconds,

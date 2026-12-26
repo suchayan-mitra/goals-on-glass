@@ -227,7 +227,7 @@ class AutoSync {
       paired: dayKey(DateTime.now()),
     );
     try {
-      final local = actualBoard(await _board());
+      final local = (await _board()).own;
       tv = tv.copyWith(agreed: await _legacy(reply.display, local));
       await keys.write(tv.display, reply.key);
       await _record.update((_) => tv);
@@ -278,7 +278,7 @@ class AutoSync {
   Future<Set<String>> suggested() async {
     final (record, raw) = await _read();
     if (record == null) return {};
-    final ids = actualBoard(raw).cards.map((c) => c.id).toSet();
+    final ids = raw.own.cards.map((c) => c.id).toSet();
     try {
       final found = await _connect(record, true);
       if (found != null) {
@@ -319,7 +319,7 @@ class AutoSync {
           ? value
           : value.copyWith(saving: PhoneSave(save.changed, edit(save.next)));
     });
-    final local = actualBoard(await _board());
+    final local = (await _board()).own;
     _localStatus(next == null ? null : _settled(next, local), local);
   }
 
@@ -555,7 +555,7 @@ class AutoSync {
       return (null, const Board([]));
     }
     final raw = await _board();
-    final next = _settled(record, actualBoard(raw));
+    final next = _settled(record, raw.own);
     // A refresh can see an active save between its intent and the manifest.
     // It can display the settled view without consuming that intent.
     if (next != record && (attempting || !_runs.containsKey(_path))) {
@@ -584,7 +584,7 @@ class AutoSync {
 
   Future<void> refresh() async {
     final (record, raw) = await _read();
-    _localStatus(record, actualBoard(raw));
+    _localStatus(record, raw.own);
   }
 
   String _content(PairedTv? record, Board local) =>
@@ -593,7 +593,7 @@ class AutoSync {
   Future<void> _pause() async {
     try {
       final (record, raw) = await _read();
-      final content = _content(record, actualBoard(raw));
+      final content = _content(record, raw.own);
       _failed[_path] = (content, Stopwatch()..start());
     } catch (_) {
       // The next check can fail in the same way.
@@ -607,7 +607,7 @@ class AutoSync {
   ) async {
     final owner = holder;
     final (record, raw) = await _read(attempting: true);
-    final local = actualBoard(raw);
+    final local = raw.own;
     if (record == null || !record.ready) {
       _localStatus(record, local);
       return;
@@ -694,7 +694,7 @@ class AutoSync {
     PairedTv record,
     AutoPlan plan,
   ) async {
-    final local = actualBoard(raw);
+    final local = raw.own;
     final saved = record.copyWith(
       shown: plan.shown,
       kept: plan.kept,
@@ -727,8 +727,7 @@ class AutoSync {
         rethrow;
       }
     } else {
-      if (holder != owner ||
-          actualBoard(await _board()).encode() != local.encode()) {
+      if (holder != owner || (await _board()).own.encode() != local.encode()) {
         throw const _Retry();
       }
       await _change(record, saved);

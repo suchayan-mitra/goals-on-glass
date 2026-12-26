@@ -249,7 +249,7 @@ class TvHost {
       }
     }
     final raw = _holder.board;
-    final current = actualBoard(raw);
+    final current = raw.own;
     switch (path) {
       case '/v1/state':
       case '/v1/board':

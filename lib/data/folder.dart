@@ -67,9 +67,7 @@ class PhotoFolder {
       for (final photo in photos)
         '$prefix${digest(utf8.encode(photo.id)).substring(0, 28)}': photo,
     };
-    final draft = identical(board, Board.demo) && photos.isNotEmpty
-        ? const Board([])
-        : board;
+    final draft = photos.isNotEmpty ? board.own : board;
     final remaining = draft.cards.length - existing.length;
     if (remaining + sources.length > maxCards) {
       throw SyncProblem(
