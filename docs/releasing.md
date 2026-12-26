@@ -1,6 +1,6 @@
 # Release checklist
 
-Version 0.5.1 is a development preview. Local debug and profile builds are for testing. This checklist describes work to complete before releasing to other people.
+Version 0.6.0 is a development preview. Local debug and profile builds are for testing. This checklist describes work to complete before releasing to other people.
 
 ## Source release
 
@@ -36,7 +36,7 @@ For Drive builds, verify consent, privacy disclosures, data removal, Google clie
 
 ## APK for people who want to try the app
 
-Commit the version, then run `GOALS_KEY_PROPERTIES=/private/folder/key.properties tool/release_apk.sh`. It builds the signed, multi-architecture APK from the committed source, refuses a debug key and writes the APK and its checksum to `build/release/`. Test that file on a TV and a phone. Every release must carry the certificate listed under [Check the download](getting-started.md#check-the-download), or people cannot update.
+Commit the version, then run `GOALS_KEY_PROPERTIES=/private/folder/key.properties tool/release_apk.sh`. It builds the signed, multi-architecture APK from a temporary copy of the committed source, refuses a debug key or a file that names your home folder, and writes the APK and its checksum to `build/release/`. Test that file on a TV and a phone. Every release must carry the certificate listed under [Check the download](getting-started.md#check-the-download), or people cannot update.
 
 Attach `goals-on-glass.apk` and `goals-on-glass.apk.sha256` under exactly those names to a [GitHub Release](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases). Link the release to installation instructions, tested devices, limitations and the source tag. State whether Drive is enabled. Keep local debug and device-specific profiling builds out of the public downloads. Warn early testers that changing signing keys can require a fresh installation and loss of local data.
 

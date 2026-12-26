@@ -23,13 +23,25 @@ sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/Library/Android/sdk}}"
 apksigner="$(find "$sdk/build-tools" -name apksigner | sort -V | tail -n 1)"
 [[ -n "$apksigner" ]] || fail 'Install the Android SDK build tools first.'
 
-flutter pub get --enforce-lockfile
-flutter build apk --release --no-pub
-
-out=build/release
+out="$PWD/build/release"
 rm -rf "$out"
 mkdir -p "$out"
-cp build/app/outputs/flutter-apk/app-release.apk "$out/goals-on-glass.apk"
+
+# The app keeps the path of the folder it was built in. Build a clean copy in a
+# folder that names nobody.
+copy="$(mktemp -d /tmp/goals-on-glass.XXXXXX)"
+trap 'rm -rf "$copy"' EXIT
+git clone --quiet . "$copy/source"
+(
+  cd "$copy/source"
+  flutter pub get --enforce-lockfile
+  flutter build apk --release --no-pub
+  cp build/app/outputs/flutter-apk/app-release.apk "$out/goals-on-glass.apk"
+)
+if unzip -p "$out/goals-on-glass.apk" | LC_ALL=C grep -aF "$HOME" > /dev/null; then
+  rm -f "$out/goals-on-glass.apk"
+  fail "This APK carries the path of your home folder."
+fi
 signer="$("$apksigner" verify --print-certs "$out/goals-on-glass.apk")"
 [[ "$signer" != *'Android Debug'* ]] || fail 'This APK carries a debug key.'
 (cd "$out" && shasum -a 256 goals-on-glass.apk > goals-on-glass.apk.sha256)
