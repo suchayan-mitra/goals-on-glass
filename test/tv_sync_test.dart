@@ -289,6 +289,16 @@ void main() {
       return sent;
     }
 
+    test('a phone that never saved a board can link the samples', () async {
+      final fresh = BoardStore(Directory('${phone.dir.path}/not-yet'));
+      final receipt = await TvLink.parse(
+        uploads.link,
+        allowLoopbackForTest: true,
+      )!.send(Board.demo, fresh, applyPlayback: false);
+      expect(await linkSent(fresh, Board.demo, receipt), isTrue);
+      expect(await linkSent(fresh, Board.demo, receipt), isTrue);
+    });
+
     test('a receipt names only what this sender delivered', () async {
       await tv.save(Board([Slide(id: 'x', image: await tv.addPhoto(png))]));
       final sent = await send(link: false);

@@ -102,6 +102,8 @@ class _Links {
       : tv;
 
   Future<void> save() async {
+    // A phone that only has the samples has not saved anything yet.
+    await _file.parent.create(recursive: true);
     final staging = File('${_file.path}.part');
     await staging.writeAsString(jsonEncode(stamps), flush: true);
     await staging.rename(_file.path);
